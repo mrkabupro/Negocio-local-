@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AREPAS LA CASERITA</title>
+<style>
+:root{
+  --bg:#fff8ef; --card:#fff; --accent:#f8b400; --muted:#666;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{font-family:Inter, system-ui, Arial; margin:0; background:linear-gradient(180deg,var(--bg),#fff); color:#222}
+header{background:var(--accent); color:#fff; padding:18px 12px; text-align:center; font-weight:700; font-size:20px}
+main{max-width:960px; margin:20px auto; padding:18px}
+.card{background:var(--card); padding:16px; border-radius:var(--radius); box-shadow:0 6px 20px rgba(0,0,0,0.06)}
+.field{margin-bottom:10px}
+label{display:block; font-size:13px; color:var(--muted); margin-bottom:4px}
+input,select{width:100%; padding:10px; border-radius:8px; border:1px solid #eee}
+.actions{display:flex; gap:8px; margin-top:8px; justify-content:center; flex-wrap:wrap;}
+button{background:var(--accent); color:#fff; border:none; padding:10px 12px; border-radius:8px; cursor:pointer}
+button.secondary{background:#fff; color:var(--accent); border:1px solid var(--accent)}
+button.ghost{background:transparent; border:1px dashed #ddd; color:#444}
+.hidden{display:none}
+.arepas-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; margin-top:16px}
+.arepa{border-radius:12px; padding:12px; background:#fffaf0; text-align:center; border:1px solid #f5e5bf}
+.cart ul{list-style:none; padding:0; margin:0}
+footer{text-align:center; font-size:13px; color:#666; margin-top:30px}
+a.whatsapp{background:#25D366; color:#fff; padding:10px 14px; border-radius:8px; text-decoration:none; font-weight:600}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+</head>
+<body>
+<header>
+  <img src="arepa-logo2.png" alt="Logo" style="height:50px; vertical-align:middle; border-radius:8px; margin-right:8px;">
+  AREPAS LA CASERITA
+</header>
+
+<main>
+<section id="loginPage" class="card">
+  <h2 style="text-align:center">Bienvenidos a AREPAS LA CASERITA</h2>
+  <p style="text-align:center">Disfruta el autentico sabor de las arepas caseras hechas con amor y tradicion.</p>
+
+  <div class="field"><label>Usuario</label><input id="user" type="text" placeholder="ej: Fernando"></div>
+  <div class="field"><label>Correo electronico</label><input id="email" type="email" placeholder="ej: correo@gmail.com"></div>
+  <div class="field"><label>Genero</label>
+    <select id="gender"><option value="">Selecciona</option><option value="Masculino">Masculino</option><option value="Femenino">Femenino</option></select>
+  </div>
+  <div class="field"><label>Direccion completa</label><input id="address" type="text" placeholder="Ej: Calle 123 #45-67, Ubate"></div>
+  <div class="field"><label>Contrasena</label><input id="pwd" type="password" placeholder="Contrasena"></div>
+
+  <div class="actions">
+    <button id="btnLogin">Iniciar sesion</button>
+    <button id="btnRegister" class="secondary">Registrarse</button>
+    <button id="btnContinueGuest" class="ghost">Invitado</button>
+    <button id="btnDeleteAccount" class="ghost" style="color:#b00020;">Borrar cuenta</button>
+  </div>
+
+  <p style="text-align:center; margin-top:8px;">
+    <a href="#" id="forgotPwdLink" style="color:#f8b400; text-decoration:none;">Olvidaste tu contrasena?</a>
+  </p>
+  <p class="small" style="text-align:center; color:#666">Los datos se guardan localmente en tu navegador.</p>
+</section>
+
+<section id="recoverPage" class="card hidden">
+  <h3>Recuperar contrasena</h3>
+  <div class="field"><label>Usuario</label><input id="recoverUser" type="text" placeholder="Tu usuario"></div>
+  <div class="field"><label>Correo electronico</label><input id="recoverEmail" type="email" placeholder="Tu correo registrado"></div>
+  <div class="actions"><button id="btnSendCode">Enviar codigo</button><button id="btnBackLogin" class="secondary">Volver</button></div>
+
+  <div id="verifySection" class="hidden" style="margin-top:10px;">
+    <div class="field"><label>Codigo recibido</label><input id="recoverCode" type="text" placeholder="Codigo del correo"></div>
+    <div class="field"><label>Nueva contrasena</label><input id="newPwd" type="password" placeholder="Nueva contrasena"></div>
+    <div class="actions"><button id="btnVerifyCode">Cambiar contrasena</button></div>
+  </div>
+</section>
+
+<section id="storePage" class="hidden">
+  <div class="card">
+    <h3>Hola, <span id="displayUser"></span></h3>
+    <div class="small">Correo: <span id="displayEmail"></span></div>
+    <div class="small">Direccion: <span id="displayAddress"></span></div>
+    <hr>
+    <h4>Arepas disponibles</h4>
+    <div class="arepas-grid" id="arepasGrid"></div>
+  </div>
+
+  <div class="card cart">
+    <h4>Carrito</h4>
+    <ul id="cartList"></ul>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px">
+      <div>Total: <b id="totalPrice">$0</b></div>
+      <div style="display:flex; gap:8px;">
+        <button id="btnCheckout">Simular pedido</button>
+        <button id="btnClearCart" class="ghost">Vaciar</button>
+      </div>
+    </div>
+    <div style="text-align:right; margin-top:8px;">
+      <button id="btnLogout" class="secondary">Cerrar sesion</button>
+    </div>
+  </div>
+</section>
+
+<section id="paymentPage" class="hidden">
+  <div class="card" style="text-align:center">
+    <h3>Metodos de pago</h3>
+    <img src="arepa-logo.png" alt="Metodos de pago" style="height:120px; border-radius:10px;">
+    <p style="margin:12px 0;">Elige uno de nuestros metodos de pago:</p>
+    <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <a id="whatsappLink" target="_blank" class="whatsapp">Pedir por WhatsApp</a>
+      <a href="tel:3219636132" style="color:#25D366; font-weight:600; text-decoration:none;">321 963 6132</a>
+      <button id="btnBackStore" class="secondary">Volver a la tienda</button>
+      <button id="btnLogout2" class="ghost">Cerrar sesion</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>AREPAS LA CASERITA - Guardado en tu navegador (localStorage).</footer>
+
+<script>
+emailjs.init("sTBO4AVzRFz7f9AKK");
+
+const AREPAS=[
+  {id:'a1', nombre:'Arepa de queso', precio:4500, desc:'Deliciosa arepa con queso derretido'},
+  {id:'a2', nombre:'Arepa de peto con queso', precio:4500, desc:'Arepa de peto con queso derretido (version grande)'}
+];
+
+const $=id=>document.getElementById(id);
+const format=n=>'$'+n.toLocaleString('es-CO');
+
+let cart=[], currentUser=null, codeSent=null;
+
+function loadUsers(){return JSON.parse(localStorage.getItem('tienda_users')||'{}');}
+function saveUsers(u){localStorage.setItem('tienda_users',JSON.stringify(u));}
+
+function renderArepas(){
+  const grid=$('arepasGrid'); grid.innerHTML='';
+  AREPAS.forEach(a=>{
+    const d=document.createElement('div');
+    d.className='arepa';
+    d.innerHTML=`<div style="font-size:28px; font-weight:bold;">AREPA</div>
+      <h4>${a.nombre}</h4><div>${a.desc}</div><div>${format(a.precio)}</div>
+      <button data-id="${a.id}" class="addBtn">Agregar</button>`;
+    grid.appendChild(d);
+  });
+  document.querySelectorAll('.addBtn').forEach(b=>b.onclick=()=>addToCart(b.dataset.id));
+}
+
+function addToCart(id){
+  const p=AREPAS.find(x=>x.id===id);
+  if(!p)return;
+  const e=cart.find(c=>c.id===id);
+  if(e)e.cantidad++; else cart.push({...p,cantidad:1});
+  renderCart();
+  localStorage.setItem('tienda_cart',JSON.stringify(cart));
+}
+
+function renderCart(){
+  const list=$('cartList'); list.innerHTML='';
+  cart.forEach(c=>{
+    const li=document.createElement('li');
+    li.textContent=`${c.nombre} x${c.cantidad} - ${format(c.precio*c.cantidad)}`;
+    list.appendChild(li);
+  });
+  $('totalPrice').textContent=format(cart.reduce((s,c)=>s+c.precio*c.cantidad,0));
+}
+
+(async function(){try{cart=JSON.parse(localStorage.getItem('tienda_cart')||'[]');}catch(e){}})();
+
+$('btnRegister').onclick=async()=>{
+  const u=$('user').value.trim(),p=$('pwd').value,e=$('email').value.trim(),g=$('gender').value,a=$('address').value.trim();
+  if(!u||!p||!e||!g||!a)return alert('Completa todos los campos.');
+  const users=loadUsers(); if(users[u])return alert('Ese usuario ya existe.');
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));
+  users[u]={hash:Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join(''),email:e,gender:g,address:a};
+  saveUsers(users); alert('Registro exitoso. Ahora inicia sesion.');
+};
+
+$('btnLogin').onclick=async()=>{
+  const u=$('user').value.trim(),p=$('pwd').value;
+  const users=loadUsers(); if(!u||!p)return alert('Completa todos los campos.');
+  if(!users[u])return alert('Usuario no encontrado.');
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));
+  const hash=Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(hash!==users[u].hash)return alert('Contrasena incorrecta.');
+  doLogin(u);
+};
+
+function doLogin(u){
+  currentUser=u; const data=loadUsers()[u];
+  $('loginPage').classList.add('hidden'); $('storePage').classList.remove('hidden');
+  $('displayUser').textContent=u; $('displayEmail').textContent=data.email; $('displayAddress').textContent=data.address;
+  renderArepas(); renderCart();
+}
+
+$('btnContinueGuest').onclick=()=>doLogin('Invitado');
+
+$('btnDeleteAccount').onclick=()=>{
+  const u=$('user').value.trim(); if(!u)return alert('Escribe el usuario a eliminar.');
+  const users=loadUsers(); if(!users[u])return alert('Usuario no existe.');
+  if(confirm('Seguro que deseas borrar la cuenta de '+u+'?')){
+    delete users[u]; saveUsers(users); cart=[]; localStorage.removeItem('tienda_cart');
+    alert('Cuenta eliminada.'); location.reload();
+  }
+};
+
+$('btnClearCart').onclick=()=>{if(confirm('Vaciar carrito?')){cart=[];renderCart();localStorage.removeItem('tienda_cart');}};
+
+$('btnCheckout').onclick=()=>{
+  if(cart.length===0)return alert('El carrito esta vacio.');
+  $('storePage').classList.add('hidden'); $('paymentPage').classList.remove('hidden');
+  const u=loadUsers()[currentUser]||{}; const pedido=cart.map(c=>`${c.nombre} x${c.cantidad} = ${format(c.precio*c.cantidad)}`).join('%0A');
+  const total=cart.reduce((s,c)=>s+c.precio*c.cantidad,0);
+  const msg=`Hola Arepas La Caserita,%0Aquiero hacer este pedido:%0A${pedido}%0A%0ATotal = ${format(total)}%0ACliente: ${currentUser}%0ADireccion: ${encodeURIComponent(u.address||'No especificada')}`;
+  $('whatsappLink').href=`https://wa.me/573219636132?text=${msg}`;
+};
+
+$('btnBackStore').onclick=()=>{$('paymentPage').classList.add('hidden');$('storePage').classList.remove('hidden');};
+$('btnLogout').onclick=$('btnLogout2').onclick=()=>{cart=[];localStorage.removeItem('tienda_cart');$('storePage').classList.add('hidden');$('paymentPage').classList.add('hidden');$('loginPage').classList.remove('hidden');};
+
+$('forgotPwdLink').onclick=()=>{$('loginPage').classList.add('hidden');$('recoverPage').classList.remove('hidden');};
+$('btnBackLogin').onclick=()=>{$('recoverPage').classList.add('hidden');$('loginPage').classList.remove('hidden');};
+
+$('btnSendCode').onclick=()=>{
+  const u=$('recoverUser').value.trim(),e=$('recoverEmail').value.trim();
+  const users=loadUsers();
+  if(!u||!e)return alert('Completa usuario y correo.');
+  if(!users[u]||users[u].email!==e)return alert('Datos incorrectos.');
+  codeSent=Math.floor(100000+Math.random()*900000).toString();
+  emailjs.send("service342ui","template_n6hpe2r",{user_email:e,user_name:u,code:codeSent})
+  .then(()=>{alert('Codigo enviado. Revisa tu correo.');$('verifySection').classList.remove('hidden');})
+  .catch(err=>alert('Error al enviar el correo: '+err));
+};
+
+$('btnVerifyCode').onclick=async()=>{
+  if($('recoverCode').value!==codeSent)return alert('Codigo incorrecto.');
+  const u=$('recoverUser').value.trim(),p=$('newPwd').value; const users=loadUsers();
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));
+  users[u].hash=Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join(''); saveUsers(users);
+  alert('Contrasena cambiada con exito.'); $('recoverPage').classList.add('hidden');$('loginPage').classList.remove('hidden');
+};
+</script>
+</body>
+</html>
